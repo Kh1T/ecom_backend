@@ -37,3 +37,8 @@ build/
 
 #Graphify
 graphify-out/
+
+
+.kilo
+kilo.jsonc
+AGENTS.md
