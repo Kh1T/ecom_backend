@@ -1,0 +1,92 @@
+package com.ecommerce.ecom_backend.service;
+
+import com.ecommerce.ecom_backend.dto.CategoryRequest;
+import com.ecommerce.ecom_backend.dto.CategoryResponse;
+import com.ecommerce.ecom_backend.entity.Category;
+import com.ecommerce.ecom_backend.exception.DuplicateResourceException;
+import com.ecommerce.ecom_backend.exception.ResourceNotFoundException;
+import com.ecommerce.ecom_backend.repository.CategoryRepository;
+import com.ecommerce.ecom_backend.repository.ProductRepository;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class AdminCategoryService {
+
+    private final CategoryRepository categoryRepository;
+    private final ProductRepository productRepository;
+
+    public AdminCategoryService(CategoryRepository categoryRepository,
+                                ProductRepository productRepository) {
+        this.categoryRepository = categoryRepository;
+        this.productRepository = productRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List<CategoryResponse> getCategories() {
+        return categoryRepository.findAll(Sort.by(Sort.Direction.ASC, "name")).stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public CategoryResponse getCategory(Long id) {
+        return mapToResponse(findCategory(id));
+    }
+
+    @Transactional
+    public CategoryResponse createCategory(CategoryRequest request) {
+        if (categoryRepository.findByName(request.name()).isPresent()) {
+            throw new DuplicateResourceException("Category already exists");
+        }
+
+        Category category = new Category();
+        category.setName(request.name());
+        category.setDescription(request.description());
+
+        Category savedCategory = categoryRepository.save(category);
+        return mapToResponse(savedCategory);
+    }
+
+    @Transactional
+    public CategoryResponse updateCategory(Long id, CategoryRequest request) {
+        Category category = findCategory(id);
+
+        categoryRepository.findByName(request.name()).ifPresent(existing -> {
+            if (!existing.getId().equals(id)) {
+                throw new DuplicateResourceException("Category name already exists");
+            }
+        });
+
+        category.setName(request.name());
+        category.setDescription(request.description());
+
+        Category updatedCategory = categoryRepository.save(category);
+        return mapToResponse(updatedCategory);
+    }
+
+    @Transactional
+    public void deleteCategory(Long id) {
+        Category category = findCategory(id);
+        productRepository.clearCategory(id);
+        categoryRepository.delete(category);
+    }
+
+    private Category findCategory(Long id) {
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+    }
+
+    private CategoryResponse mapToResponse(Category category) {
+        return new CategoryResponse(
+                category.getId(),
+                category.getName(),
+                category.getDescription(),
+                category.getCreatedAt(),
+                category.getUpdatedAt()
+        );
+    }
+}
