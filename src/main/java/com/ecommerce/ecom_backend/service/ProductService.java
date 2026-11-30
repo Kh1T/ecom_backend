@@ -6,6 +6,8 @@ import com.ecommerce.ecom_backend.entity.Category;
 import com.ecommerce.ecom_backend.entity.Product;
 import com.ecommerce.ecom_backend.entity.ProductImage;
 import com.ecommerce.ecom_backend.enums.ProductStatus;
+import com.ecommerce.ecom_backend.exception.DuplicateResourceException;
+import com.ecommerce.ecom_backend.exception.ResourceNotFoundException;
 import com.ecommerce.ecom_backend.repository.CategoryRepository;
 import com.ecommerce.ecom_backend.repository.ProductRepository;
 import org.springframework.data.domain.Page;
@@ -16,8 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ProductService {
@@ -52,19 +52,19 @@ public class ProductService {
 
     @Transactional
     public ProductResponse createProduct(ProductCreateRequest request) {
-        if (request.getSku() != null && !request.getSku().isBlank()
-                && productRepository.findBySku(request.getSku()).isPresent()) {
-            throw new RuntimeException("SKU already exists");
+        if (request.sku() != null && !request.sku().isBlank()
+                && productRepository.findBySku(request.sku()).isPresent()) {
+            throw new DuplicateResourceException("SKU already exists");
         }
 
         Product product = new Product();
-        product.setName(request.getName());
-        product.setDescription(request.getDescription());
-        product.setPrice(request.getPrice());
-        product.setStockQuantity(request.getStockQuantity());
-        product.setSku(request.getSku());
+        product.setName(request.name());
+        product.setDescription(request.description());
+        product.setPrice(request.price());
+        product.setStockQuantity(request.stockQuantity());
+        product.setSku(request.sku());
         product.setStatus(ProductStatus.ACTIVE);
-        setCategory(product, request.getCategoryId());
+        setCategory(product, request.categoryId());
 
         Product savedProduct = productRepository.save(product);
         return mapToResponse(savedProduct);
@@ -74,20 +74,20 @@ public class ProductService {
     public ProductResponse updateProduct(Long id, ProductCreateRequest request) {
         Product product = findActiveProduct(id);
 
-        if (request.getSku() != null && !request.getSku().isBlank()) {
-            productRepository.findBySku(request.getSku()).ifPresent(existing -> {
+        if (request.sku() != null && !request.sku().isBlank()) {
+            productRepository.findBySku(request.sku()).ifPresent(existing -> {
                 if (!existing.getId().equals(id)) {
-                    throw new RuntimeException("SKU already exists");
+                    throw new DuplicateResourceException("SKU already exists");
                 }
             });
-            product.setSku(request.getSku());
+            product.setSku(request.sku());
         }
 
-        product.setName(request.getName());
-        product.setDescription(request.getDescription());
-        product.setPrice(request.getPrice());
-        product.setStockQuantity(request.getStockQuantity());
-        setCategory(product, request.getCategoryId());
+        product.setName(request.name());
+        product.setDescription(request.description());
+        product.setPrice(request.price());
+        product.setStockQuantity(request.stockQuantity());
+        setCategory(product, request.categoryId());
 
         Product updatedProduct = productRepository.save(product);
         return mapToResponse(updatedProduct);
@@ -126,8 +126,7 @@ public class ProductService {
 
     private Product findActiveProduct(Long id) {
         return productRepository.findByIdAndStatus(id, ProductStatus.ACTIVE)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Product not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
     }
 
     private void setCategory(Product product, Long categoryId) {
@@ -137,7 +136,7 @@ public class ProductService {
         }
 
         Category category = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
         product.setCategoryEntity(category);
     }
 }

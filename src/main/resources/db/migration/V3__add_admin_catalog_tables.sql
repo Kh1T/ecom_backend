@@ -23,6 +23,12 @@ ALTER TABLE products
     ADD COLUMN IF NOT EXISTS brand_id BIGINT;
 
 ALTER TABLE products
+    DROP CONSTRAINT IF EXISTS fk_products_category;
+
+ALTER TABLE products
+    DROP CONSTRAINT IF EXISTS fk_products_brand;
+
+ALTER TABLE products
     ADD CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories(id),
     ADD CONSTRAINT fk_products_brand FOREIGN KEY (brand_id) REFERENCES brands(id);
 
