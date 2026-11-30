@@ -14,6 +14,8 @@ import com.ecommerce.ecom_backend.repository.RefreshTokenRepository;
 import com.ecommerce.ecom_backend.repository.UserRepository;
 import com.ecommerce.ecom_backend.security.CustomUserDetailsService;
 import com.ecommerce.ecom_backend.security.JwtUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,25 +28,30 @@ import java.util.UUID;
 @Service
 public class AuthService {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
+
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final CustomUserDetailsService userDetailsService;
+    private final PasswordResetTokenSender passwordResetTokenSender;
 
     public AuthService(UserRepository userRepository,
                        RefreshTokenRepository refreshTokenRepository,
                        PasswordResetTokenRepository passwordResetTokenRepository,
                        PasswordEncoder passwordEncoder,
                        JwtUtil jwtUtil,
-                       CustomUserDetailsService userDetailsService) {
+                       CustomUserDetailsService userDetailsService,
+                       PasswordResetTokenSender passwordResetTokenSender) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.passwordResetTokenRepository = passwordResetTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
         this.userDetailsService = userDetailsService;
+        this.passwordResetTokenSender = passwordResetTokenSender;
     }
 
     @Transactional
@@ -127,18 +134,21 @@ public class AuthService {
 
     @Transactional
     public MessageResponse forgotPassword(ForgotPasswordRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        String email = request.getEmail();
+        userRepository.findByEmail(email).ifPresent(user -> {
+            String token = UUID.randomUUID().toString();
 
-        String token = UUID.randomUUID().toString();
+            PasswordResetToken resetToken = new PasswordResetToken();
+            resetToken.setToken(token);
+            resetToken.setUser(user);
+            resetToken.setExpiryDate(Instant.now().plus(15, ChronoUnit.MINUTES));
+            passwordResetTokenRepository.save(resetToken);
 
-        PasswordResetToken resetToken = new PasswordResetToken();
-        resetToken.setToken(token);
-        resetToken.setUser(user);
-        resetToken.setExpiryDate(Instant.now().plus(15, ChronoUnit.MINUTES));
-        passwordResetTokenRepository.save(resetToken);
+            passwordResetTokenSender.send(email, token);
+        });
 
-        return new MessageResponse("Password reset token generated: " + token);
+        log.debug("Password reset requested for {}", email);
+        return new MessageResponse("If the email is registered, a password reset link has been sent");
     }
 
     @Transactional
