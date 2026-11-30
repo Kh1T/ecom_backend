@@ -19,13 +19,13 @@ public class AdminBrandService {
 
     @Transactional
     public BrandResponse createBrand(BrandRequest request) {
-        if (brandRepository.findByName(request.getName()).isPresent()) {
+        if (brandRepository.findByName(request.name()).isPresent()) {
             throw new DuplicateResourceException("Brand already exists");
         }
 
         Brand brand = new Brand();
-        brand.setName(request.getName());
-        brand.setDescription(request.getDescription());
+        brand.setName(request.name());
+        brand.setDescription(request.description());
 
         Brand savedBrand = brandRepository.save(brand);
         return mapToResponse(savedBrand);

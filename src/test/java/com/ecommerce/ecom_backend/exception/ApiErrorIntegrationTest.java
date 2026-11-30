@@ -44,11 +44,14 @@ class ApiErrorIntegrationTest {
     private static final String CUSTOMER_EMAIL = "customer@example.com";
     private static final String GHOST_EMAIL = "ghost@example.com";
 
-    @Autowired
-    private MockMvc mockMvc;
+    private final MockMvc mockMvc;
+    private final JwtUtil jwtUtil;
 
     @Autowired
-    private JwtUtil jwtUtil;
+    ApiErrorIntegrationTest(MockMvc mockMvc, JwtUtil jwtUtil) {
+        this.mockMvc = mockMvc;
+        this.jwtUtil = jwtUtil;
+    }
 
     @MockitoBean
     private CustomUserDetailsService userDetailsService;

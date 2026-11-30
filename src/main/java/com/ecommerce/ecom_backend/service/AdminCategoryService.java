@@ -39,13 +39,13 @@ public class AdminCategoryService {
 
     @Transactional
     public CategoryResponse createCategory(CategoryRequest request) {
-        if (categoryRepository.findByName(request.getName()).isPresent()) {
+        if (categoryRepository.findByName(request.name()).isPresent()) {
             throw new DuplicateResourceException("Category already exists");
         }
 
         Category category = new Category();
-        category.setName(request.getName());
-        category.setDescription(request.getDescription());
+        category.setName(request.name());
+        category.setDescription(request.description());
 
         Category savedCategory = categoryRepository.save(category);
         return mapToResponse(savedCategory);
@@ -55,14 +55,14 @@ public class AdminCategoryService {
     public CategoryResponse updateCategory(Long id, CategoryRequest request) {
         Category category = findCategory(id);
 
-        categoryRepository.findByName(request.getName()).ifPresent(existing -> {
+        categoryRepository.findByName(request.name()).ifPresent(existing -> {
             if (!existing.getId().equals(id)) {
                 throw new DuplicateResourceException("Category name already exists");
             }
         });
 
-        category.setName(request.getName());
-        category.setDescription(request.getDescription());
+        category.setName(request.name());
+        category.setDescription(request.description());
 
         Category updatedCategory = categoryRepository.save(category);
         return mapToResponse(updatedCategory);

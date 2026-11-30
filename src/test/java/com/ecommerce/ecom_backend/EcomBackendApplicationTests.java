@@ -13,11 +13,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest
 class EcomBackendApplicationTests {
 
-	@Autowired
-	private RequestMappingHandlerMapping requestMappingHandlerMapping;
+	private final RequestMappingHandlerMapping requestMappingHandlerMapping;
+	private final GroupedOpenApi v1Api;
 
 	@Autowired
-	private GroupedOpenApi v1Api;
+	EcomBackendApplicationTests(RequestMappingHandlerMapping requestMappingHandlerMapping,
+	                            GroupedOpenApi v1Api) {
+		this.requestMappingHandlerMapping = requestMappingHandlerMapping;
+		this.v1Api = v1Api;
+	}
 
 	@Test
 	void contextLoads() {

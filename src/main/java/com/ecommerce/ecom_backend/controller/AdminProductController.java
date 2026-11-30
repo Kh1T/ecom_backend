@@ -52,7 +52,7 @@ public class AdminProductController {
     public ResponseEntity<AdminProductResponse> updateProductStatus(
             @PathVariable Long id,
             @Valid @RequestBody ProductStatusUpdateRequest request) {
-        return ResponseEntity.ok(adminProductService.updateProductStatus(id, request.getStatus()));
+        return ResponseEntity.ok(adminProductService.updateProductStatus(id, request.status()));
     }
 
     @DeleteMapping("/{id}")

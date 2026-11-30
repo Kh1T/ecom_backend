@@ -52,19 +52,19 @@ public class ProductService {
 
     @Transactional
     public ProductResponse createProduct(ProductCreateRequest request) {
-        if (request.getSku() != null && !request.getSku().isBlank()
-                && productRepository.findBySku(request.getSku()).isPresent()) {
+        if (request.sku() != null && !request.sku().isBlank()
+                && productRepository.findBySku(request.sku()).isPresent()) {
             throw new DuplicateResourceException("SKU already exists");
         }
 
         Product product = new Product();
-        product.setName(request.getName());
-        product.setDescription(request.getDescription());
-        product.setPrice(request.getPrice());
-        product.setStockQuantity(request.getStockQuantity());
-        product.setSku(request.getSku());
+        product.setName(request.name());
+        product.setDescription(request.description());
+        product.setPrice(request.price());
+        product.setStockQuantity(request.stockQuantity());
+        product.setSku(request.sku());
         product.setStatus(ProductStatus.ACTIVE);
-        setCategory(product, request.getCategoryId());
+        setCategory(product, request.categoryId());
 
         Product savedProduct = productRepository.save(product);
         return mapToResponse(savedProduct);
@@ -74,20 +74,20 @@ public class ProductService {
     public ProductResponse updateProduct(Long id, ProductCreateRequest request) {
         Product product = findActiveProduct(id);
 
-        if (request.getSku() != null && !request.getSku().isBlank()) {
-            productRepository.findBySku(request.getSku()).ifPresent(existing -> {
+        if (request.sku() != null && !request.sku().isBlank()) {
+            productRepository.findBySku(request.sku()).ifPresent(existing -> {
                 if (!existing.getId().equals(id)) {
                     throw new DuplicateResourceException("SKU already exists");
                 }
             });
-            product.setSku(request.getSku());
+            product.setSku(request.sku());
         }
 
-        product.setName(request.getName());
-        product.setDescription(request.getDescription());
-        product.setPrice(request.getPrice());
-        product.setStockQuantity(request.getStockQuantity());
-        setCategory(product, request.getCategoryId());
+        product.setName(request.name());
+        product.setDescription(request.description());
+        product.setPrice(request.price());
+        product.setStockQuantity(request.stockQuantity());
+        setCategory(product, request.categoryId());
 
         Product updatedProduct = productRepository.save(product);
         return mapToResponse(updatedProduct);

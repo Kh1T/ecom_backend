@@ -56,15 +56,15 @@ public class AuthService {
 
     @Transactional
     public AuthResponse signUp(SignUpRequest request) {
-        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+        if (userRepository.findByEmail(request.email()).isPresent()) {
             throw new DuplicateResourceException("Email already registered");
         }
 
         User user = new User();
-        user.setEmail(request.getEmail());
-        user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
-        user.setFirstName(request.getFirstName());
-        user.setLastName(request.getLastName());
+        user.setEmail(request.email());
+        user.setPasswordHash(passwordEncoder.encode(request.password()));
+        user.setFirstName(request.firstName());
+        user.setLastName(request.lastName());
         user.setRole(UserRole.CUSTOMER);
 
         User savedUser = userRepository.save(user);
@@ -74,10 +74,10 @@ public class AuthService {
 
     @Transactional
     public AuthResponse signIn(SignInRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
+        User user = userRepository.findByEmail(request.email())
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_CREDENTIALS, "Invalid email or password"));
 
-        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new BusinessException(ErrorCode.INVALID_CREDENTIALS, "Invalid email or password");
         }
 
@@ -86,7 +86,7 @@ public class AuthService {
 
     @Transactional
     public AuthResponse refresh(RefreshTokenRequest request) {
-        String tokenValue = request.getRefreshToken();
+        String tokenValue = request.refreshToken();
 
         if (!jwtUtil.isRefreshToken(tokenValue)) {
             throw new BusinessException(ErrorCode.INVALID_TOKEN, "Invalid refresh token");
@@ -112,7 +112,7 @@ public class AuthService {
 
     @Transactional
     public void logout(RefreshTokenRequest request) {
-        RefreshToken refreshToken = refreshTokenRepository.findByToken(request.getRefreshToken())
+        RefreshToken refreshToken = refreshTokenRepository.findByToken(request.refreshToken())
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_TOKEN, "Refresh token not found"));
 
         refreshToken.setRevoked(true);
@@ -134,7 +134,7 @@ public class AuthService {
 
     @Transactional
     public MessageResponse forgotPassword(ForgotPasswordRequest request) {
-        String email = request.getEmail();
+        String email = request.email();
         userRepository.findByEmail(email).ifPresent(user -> {
             String token = UUID.randomUUID().toString();
 
@@ -153,7 +153,7 @@ public class AuthService {
 
     @Transactional
     public MessageResponse resetPassword(ResetPasswordRequest request) {
-        PasswordResetToken resetToken = passwordResetTokenRepository.findByToken(request.getToken())
+        PasswordResetToken resetToken = passwordResetTokenRepository.findByToken(request.token())
                 .orElseThrow(() -> new BusinessException(ErrorCode.BUSINESS_RULE_VIOLATION, "Invalid or expired reset token"));
 
         if (resetToken.isUsed()) {
@@ -165,7 +165,7 @@ public class AuthService {
         }
 
         User user = resetToken.getUser();
-        user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         resetToken.setUsed(true);
 
         userRepository.save(user);

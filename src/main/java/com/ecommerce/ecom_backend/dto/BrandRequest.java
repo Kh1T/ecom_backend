@@ -1,13 +1,9 @@
 package com.ecommerce.ecom_backend.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
 
-@Data
-public class BrandRequest {
-
-    @NotBlank(message = "Brand name is required")
-    private String name;
-
-    private String description;
+public record BrandRequest(
+        @NotBlank(message = "Brand name is required") String name,
+        String description
+) {
 }

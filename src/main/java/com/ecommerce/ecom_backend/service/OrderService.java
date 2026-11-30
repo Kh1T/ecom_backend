@@ -52,10 +52,10 @@ public class OrderService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        Map<Long, Integer> productQuantities = request.getItems().stream()
+        Map<Long, Integer> productQuantities = request.items().stream()
                 .collect(Collectors.toMap(
-                        OrderItemRequest::getProductId,
-                        OrderItemRequest::getQuantity,
+                        OrderItemRequest::productId,
+                        OrderItemRequest::quantity,
                         Integer::sum
                 ));
 

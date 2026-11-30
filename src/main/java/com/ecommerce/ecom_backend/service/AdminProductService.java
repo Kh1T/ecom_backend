@@ -42,18 +42,18 @@ public class AdminProductService {
     @Transactional
     public AdminProductResponse createProduct(AdminProductCreateRequest request) {
         Product product = new Product();
-        product.setName(request.getName());
-        product.setDescription(request.getDescription());
-        product.setPrice(request.getPrice());
-        product.setStockQuantity(request.getStockQuantity());
+        product.setName(request.name());
+        product.setDescription(request.description());
+        product.setPrice(request.price());
+        product.setStockQuantity(request.stockQuantity());
         product.setStatus(ProductStatus.ACTIVE);
 
-        if (request.getSku() != null && !request.getSku().isBlank()) {
-            validateSku(request.getSku(), null);
-            product.setSku(request.getSku());
+        if (request.sku() != null && !request.sku().isBlank()) {
+            validateSku(request.sku(), null);
+            product.setSku(request.sku());
         }
 
-        setCategoryAndBrand(product, request.getCategoryId(), request.getBrandId());
+        setCategoryAndBrand(product, request.categoryId(), request.brandId());
 
         Product savedProduct = productRepository.save(product);
         return mapToAdminProductResponse(savedProduct);
@@ -64,18 +64,18 @@ public class AdminProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
 
-        product.setName(request.getName());
-        product.setDescription(request.getDescription());
-        product.setPrice(request.getPrice());
-        product.setStockQuantity(request.getStockQuantity());
-        product.setStatus(request.getStatus());
+        product.setName(request.name());
+        product.setDescription(request.description());
+        product.setPrice(request.price());
+        product.setStockQuantity(request.stockQuantity());
+        product.setStatus(request.status());
 
-        if (request.getSku() != null && !request.getSku().isBlank()) {
-            validateSku(request.getSku(), id);
-            product.setSku(request.getSku());
+        if (request.sku() != null && !request.sku().isBlank()) {
+            validateSku(request.sku(), id);
+            product.setSku(request.sku());
         }
 
-        setCategoryAndBrand(product, request.getCategoryId(), request.getBrandId());
+        setCategoryAndBrand(product, request.categoryId(), request.brandId());
 
         Product updatedProduct = productRepository.save(product);
         return mapToAdminProductResponse(updatedProduct);
@@ -131,16 +131,16 @@ public class AdminProductService {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
 
-        if (request.getSku() != null && !request.getSku().isBlank()) {
-            validateVariantSku(request.getSku(), null);
+        if (request.sku() != null && !request.sku().isBlank()) {
+            validateVariantSku(request.sku(), null);
         }
 
         ProductVariant variant = new ProductVariant();
         variant.setProduct(product);
-        variant.setVariantName(request.getVariantName());
-        variant.setSku(request.getSku());
-        variant.setPriceAdjustment(request.getPriceAdjustment());
-        variant.setStockQuantity(request.getStockQuantity());
+        variant.setVariantName(request.variantName());
+        variant.setSku(request.sku());
+        variant.setPriceAdjustment(request.priceAdjustment());
+        variant.setStockQuantity(request.stockQuantity());
 
         ProductVariant savedVariant = productVariantRepository.save(variant);
         return mapToProductVariantResponse(savedVariant);
@@ -155,14 +155,14 @@ public class AdminProductService {
             throw new BusinessException(ErrorCode.BUSINESS_RULE_VIOLATION, "Variant does not belong to this product");
         }
 
-        if (request.getSku() != null && !request.getSku().isBlank()) {
-            validateVariantSku(request.getSku(), variantId);
-            variant.setSku(request.getSku());
+        if (request.sku() != null && !request.sku().isBlank()) {
+            validateVariantSku(request.sku(), variantId);
+            variant.setSku(request.sku());
         }
 
-        variant.setVariantName(request.getVariantName());
-        variant.setPriceAdjustment(request.getPriceAdjustment());
-        variant.setStockQuantity(request.getStockQuantity());
+        variant.setVariantName(request.variantName());
+        variant.setPriceAdjustment(request.priceAdjustment());
+        variant.setStockQuantity(request.stockQuantity());
 
         ProductVariant updatedVariant = productVariantRepository.save(variant);
         return mapToProductVariantResponse(updatedVariant);

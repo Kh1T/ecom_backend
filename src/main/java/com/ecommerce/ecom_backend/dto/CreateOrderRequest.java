@@ -2,14 +2,11 @@ package com.ecommerce.ecom_backend.dto;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
-import lombok.Data;
 
 import java.util.List;
 
-@Data
-public class CreateOrderRequest {
-
-    @NotEmpty(message = "Order must contain at least one item")
-    @Valid
-    private List<OrderItemRequest> items;
+public record CreateOrderRequest(
+        @NotEmpty(message = "Order must contain at least one item")
+        @Valid List<OrderItemRequest> items
+) {
 }
